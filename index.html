@@ -614,7 +614,6 @@
   <div class="toolbar">
     <button class="primary" id="fe-export-btn">Baixar como imagem (PNG)</button>
     <button id="fe-export-csv-btn">Baixar como Excel (XLSX)</button>
-    <button id="fe-refresh-btn">Atualizar</button>
   </div>
   <p id="fe-preview-note" style="font-size:11px;color:var(--muted);margin:-6px 0 10px;">A tabela mostra também as suas marcações ainda não salvas. PNG e Excel saem só com o que já foi salvo.</p>
   <div class="schedule-wrap" id="fe-schedule-wrap">
@@ -797,7 +796,6 @@
     <label class="month-picker"><span class="month-picker-ico">📅</span><span class="month-picker-txt">Mês</span> <select id="s-compiled-month-select"></select></label>
     <button class="primary" id="s-export-btn">Baixar como imagem (PNG)</button>
     <button id="s-export-csv-btn">Baixar como Excel (XLSX)</button>
-    <button id="s-refresh-btn">Atualizar</button>
   </div>
   <div class="schedule-wrap" id="s-schedule-wrap">
     <div class="schedule-title">ESCALA SERVIÇO MENSAL SUBSEGOP — <span id="s-range-label"></span></div>
@@ -1053,7 +1051,6 @@
     <label class="month-picker"><span class="month-picker-ico">📅</span><span class="month-picker-txt">Mês</span> <select id="c-compiled-month-select"></select></label>
     <button class="primary" id="c-export-btn">Baixar como imagem (PNG)</button>
     <button id="c-export-csv-btn">Baixar como Excel (XLSX)</button>
-    <button id="c-refresh-btn">Atualizar</button>
   </div>
   <div class="schedule-wrap" id="c-schedule-wrap">
     <div class="schedule-title">ESCALA OF LIG CEMADEN — <span id="c-range-label"></span></div>
@@ -1351,7 +1348,6 @@
     <label class="month-picker"><span class="month-picker-ico">📅</span><span class="month-picker-txt">Mês</span> <select id="en-compiled-month-select"></select></label>
     <button class="primary" id="en-export-btn">Baixar como imagem (PNG)</button>
     <button id="en-export-csv-btn">Baixar como Excel (XLSX)</button>
-    <button id="en-refresh-btn">Atualizar</button>
   </div>
   <div class="schedule-wrap" id="en-schedule-wrap">
     <div class="schedule-title">ESCALA ADM COMITÊ EL NIÑO — <span id="en-range-label"></span></div>
@@ -1832,7 +1828,6 @@
 <!-- ======================= HISTÓRICO DE USO (admin) ======================= -->
 <div class="panel" id="panel-log-uso">
   <div class="toolbar">
-    <button class="primary" id="log-refresh-btn">Atualizar</button>
   </div>
   <div class="count-badge" id="log-count-badge">Carregando...</div>
   <div id="log-list" style="max-width:900px;"></div>
@@ -1854,7 +1849,6 @@
   <div class="card" style="max-width:640px;">
     <label style="margin-top:0;">Dia</label>
     <input type="date" id="vd-date-input">
-    <button class="save-btn" id="vd-refresh-btn" style="margin-top:10px;width:auto;padding:8px 16px;">Atualizar</button>
   </div>
 
   <div class="schedule-wrap" id="vd-summary-wrap" style="margin-top:16px;max-width:640px;">
@@ -4261,18 +4255,6 @@ async function updatePreview(){
   if(note) note.style.display = (currentRole === 'supervisor') ? 'none' : '';
 }
 
-// Atualizar: busca de novo do servidor e redesenha, mantendo as marcações
-// ainda não salvas de quem está na tela (currentSelection não é mexido).
-document.getElementById('fe-refresh-btn').onclick = async ()=>{
-  const btn = document.getElementById('fe-refresh-btn');
-  btn.disabled = true;
-  try{
-    await getExpedienteBundle_(); // rebusca também as escalas mensais (SUBSEGOP, NIIAD, CEMADEN, El Niño)
-    const sel = document.getElementById('name-select');
-    if(applyExpedienteLocks_) applyExpedienteLocks_(sel ? sel.value : null);
-    await updatePreview();
-  } finally { btn.disabled = false; }
-};
 
 // PNG: sempre com os dados já salvos (mesma foto da antiga Escala Expediente),
 // não com as marcações ainda não salvas da prévia.
@@ -5646,7 +5628,6 @@ function validateSPick_(targetName, day, ctx){
 }
 
 /* ---------- SUBSEGOP Serviço Mensal: aba Escala Compilada ---------- */
-document.getElementById('s-refresh-btn').onclick = ()=> loadSCompiled();
 
 async function loadSCompiled(month){
   month = month || currentMonthISO_();
@@ -6777,7 +6758,6 @@ function validateCPick_(targetName, day, ctx){
 }
 
 /* ---------- CEMADEN: aba Escala Compilada ---------- */
-document.getElementById('c-refresh-btn').onclick = ()=> loadCCompiled();
 
 async function loadCCompiled(month){
   month = month || currentMonthISO_();
@@ -7915,7 +7895,6 @@ function validateENPick_(targetName, day, ctx){
 
 /* ---------- Adm Comitê El Niño: aba Escala Compilada ---------- */
 
-document.getElementById('en-refresh-btn').onclick = ()=> loadENCompiled();
 async function loadENCompiled(month){
   month = month || currentMonthISO_();
   const canExport = currentRole === 'admin' || currentLevels.cemaden === 'responsavel';
@@ -9974,7 +9953,6 @@ async function loadLogPanel(){
     badgeEl.textContent = 'Erro';
   }
 }
-document.getElementById('log-refresh-btn').onclick = loadLogPanel;
 
 document.getElementById('log-clear-btn').onclick = async ()=>{
   const statusEl = document.getElementById('log-clear-status');
@@ -10071,7 +10049,6 @@ async function loadOriginaisPanel(setor){
             ${groups.map(g=> `<option value="${g.id}">${origEsc_(g.label)}</option>`).join('')}
           </select>
           <select id="orig-month-${setor}" style="max-width:220px;"></select>
-          <button id="orig-refresh-${setor}" class="save-btn" style="margin-top:0;width:auto;padding:8px 16px;background:var(--card2);color:var(--text);border:1px solid var(--border);">Atualizar</button>
           <button id="orig-freeze-${setor}" class="save-btn" style="margin-top:0;width:auto;padding:8px 16px;">❄️ Congelar escala atual como original</button>
         </div>
         <div class="status" id="orig-status-${setor}"></div>
@@ -10080,7 +10057,6 @@ async function loadOriginaisPanel(setor){
       <div id="orig-result-${setor}"></div>`;
     document.getElementById('orig-group-' + setor).onchange = ()=> loadOriginaisMonths_(setor);
     document.getElementById('orig-month-' + setor).onchange = ()=> renderOriginais_(setor);
-    document.getElementById('orig-refresh-' + setor).onclick = ()=> renderOriginais_(setor);
     document.getElementById('orig-freeze-' + setor).onclick = ()=> freezeOriginal_(setor);
   }
   await loadOriginaisMonths_(setor);
@@ -10411,7 +10387,6 @@ async function loadVisaoDiaPanel(){
     dateInput.value = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
   }
   dateInput.onchange = renderVisaoDia_;
-  document.getElementById('vd-refresh-btn').onclick = renderVisaoDia_;
   await renderVisaoDia_();
 
   document.getElementById('vd-copy-btn').onclick = (e)=>{
