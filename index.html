@@ -3804,6 +3804,15 @@ setTimeout(function resumeSession(){
   }
 }, 0);
 
+// Atualização automática (a cada 3 min) do Histórico de Uso e da Visão do Dia,
+// só quando a aba do navegador está visível e o painel está aberto.
+setInterval(()=>{
+  if(document.hidden) return;
+  const on = id => { const el = document.getElementById(id); return el && el.classList.contains('active'); };
+  if(on('panel-visao-dia')) renderVisaoDia_(true);
+  else if(on('panel-log-uso')) loadLogPanel(true);
+}, 3 * 60 * 1000);
+
 function loadPanel(name){
   if(name === 'fill-subsegop') loadFillPanel();
   else if(name === 'admin-subsegop') loadRosterPanel();
@@ -9927,11 +9936,13 @@ function fmtLogTimestamp_(iso){
 }
 const LOG_TYPE_LABELS = { login:'Login', preenchimento:'Preenchimento', admin:'Admin' };
 
-async function loadLogPanel(){
+async function loadLogPanel(silent){
   const listEl = document.getElementById('log-list');
   const badgeEl = document.getElementById('log-count-badge');
-  listEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">Carregando...</p>';
-  badgeEl.textContent = 'Carregando...';
+  if(!silent){
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">Carregando...</p>';
+    badgeEl.textContent = 'Carregando...';
+  }
   try{
     const res = await backendGetLogs(currentAdminPassword);
     if(!res.ok) throw new Error(res.error || 'erro ao carregar histórico');
@@ -10357,11 +10368,11 @@ function visaoDiaSummaryText_(summary){
     'NIIAD: ' + visaoDiaLine_(summary.niiad);
 }
 
-async function renderVisaoDia_(){
+async function renderVisaoDia_(silent){
   const dateISO = document.getElementById('vd-date-input').value;
   if(!dateISO) return;
   document.getElementById('vd-date-label').textContent = swapDateLabel_(dateISO.slice(0, 7), Number(dateISO.slice(8, 10)));
-  ['vd-subsegop','vd-cemaden','vd-elnino','vd-niiad'].forEach(id=> document.getElementById(id).textContent = 'Carregando...');
+  if(silent !== true) ['vd-subsegop','vd-cemaden','vd-elnino','vd-niiad'].forEach(id=> document.getElementById(id).textContent = 'Carregando...');
   try{
     const summary = await getVisaoDiaBundle_(dateISO);
     currentVisaoDiaSummary = summary;
@@ -10371,6 +10382,7 @@ async function renderVisaoDia_(){
     document.getElementById('vd-niiad').textContent = visaoDiaLine_(summary.niiad);
   }catch(e){
     console.error('Erro ao carregar a Visão do Dia:', e);
+    if(silent === true) return; // atualização automática: mantém o que já está na tela
     ['vd-subsegop','vd-cemaden','vd-elnino','vd-niiad'].forEach(id=> document.getElementById(id).textContent = 'Erro ao carregar.');
   }
 }
@@ -10386,7 +10398,7 @@ async function loadVisaoDiaPanel(){
     const today = new Date();
     dateInput.value = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
   }
-  dateInput.onchange = renderVisaoDia_;
+  dateInput.onchange = ()=> renderVisaoDia_();
   await renderVisaoDia_();
 
   document.getElementById('vd-copy-btn').onclick = (e)=>{
