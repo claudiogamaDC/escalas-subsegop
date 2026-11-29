@@ -1606,7 +1606,6 @@
     <label class="month-picker"><span class="month-picker-ico">📅</span><span class="month-picker-txt">Mês</span> <select id="n-compiled-month-select"></select></label>
     <button class="primary" id="n-export-btn">Baixar como imagem (PNG)</button>
     <button id="n-export-csv-btn">Baixar como Excel (XLSX)</button>
-    <button id="n-refresh-btn">Atualizar</button>
   </div>
   <div class="schedule-wrap" id="n-schedule-wrap">
     <div class="schedule-title">ESCALA NIIAD — <span id="n-range-label"></span></div>
@@ -7915,8 +7914,8 @@ function validateENPick_(targetName, day, ctx){
 }
 
 /* ---------- Adm Comitê El Niño: aba Escala Compilada ---------- */
-document.getElementById('en-refresh-btn').onclick = ()=> loadENCompiled();
 
+document.getElementById('en-refresh-btn').onclick = ()=> loadENCompiled();
 async function loadENCompiled(month){
   month = month || currentMonthISO_();
   const canExport = currentRole === 'admin' || currentLevels.cemaden === 'responsavel';
@@ -9467,7 +9466,6 @@ function validateNPick_(targetName, day, isOrd, ctx){
 }
 
 /* ---------- NIIAD: aba Escala Compilada ---------- */
-document.getElementById('n-refresh-btn').onclick = ()=> loadNCompiled();
 
 async function loadNCompiled(month){
   month = month || currentMonthISO_();
