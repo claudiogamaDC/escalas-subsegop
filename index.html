@@ -8401,6 +8401,7 @@ function nDefaultDayType(month, day){
   return (dow === 0 || dow === 6) ? 'vermelho' : 'preto';
 }
 function nDayType(dayTypes, month, day){
+  if(day <= leadingHiddenDays_(month)) return 'indisponivel';
   return dayTypes[String(day)] || nDefaultDayType(month, day);
 }
 
@@ -9685,25 +9686,28 @@ async function renderNDayTypesEditor(month, wrapId, preloadedDayTypes){
   const dayTypes = preloadedDayTypes || await getNDayTypes(month);
 
   // Mesmo padrão de cores do Serviço Mensal (preto=branco, vermelho=vermelho).
+  const CYCLE = ['preto', 'vermelho', 'indisponivel'];
+  const COLORS = { preto:'#ffffff', vermelho:'#b91c1c', indisponivel:'#f59e0b' };
+  const TEXT_COLORS = { preto:'#111827', vermelho:'#fff', indisponivel:'#1a1a1a' };
+  const BORDERS = { preto:'1px solid #9ca3af', vermelho:'none', indisponivel:'none' };
   for(let day=1; day<=total; day++){
-    const type = dayTypes[String(day)] || nDefaultDayType(month, day);
+    // Dias já escalados no mês anterior estendido (ex.: 01..04/jan) são sempre indisponíveis.
+    const type = day <= leadingHiddenDays_(month) ? 'indisponivel' : (dayTypes[String(day)] || nDefaultDayType(month, day));
     const box = document.createElement('div');
     box.className = 'day-num-toggle';
-    box.style.background = type === 'vermelho' ? '#b91c1c' : '#ffffff';
-    box.style.color = type === 'vermelho' ? '#fff' : '#111827';
-    box.style.border = type === 'vermelho' ? 'none' : '1px solid #9ca3af';
-    box.dataset.day = day;
-    box.dataset.type = type;
-    box.title = type;
-    box.textContent = dayShort_(month, day);
-    box.onclick = ()=>{
-      const next = box.dataset.type === 'preto' ? 'vermelho' : 'preto';
-      box.dataset.type = next;
-      box.style.background = next === 'vermelho' ? '#b91c1c' : '#ffffff';
-      box.style.color = next === 'vermelho' ? '#fff' : '#111827';
-      box.style.border = next === 'vermelho' ? 'none' : '1px solid #9ca3af';
-      box.title = next;
+    const paint = t=>{
+      box.dataset.type = t;
+      box.style.background = COLORS[t] || COLORS.preto;
+      box.style.color = TEXT_COLORS[t] || TEXT_COLORS.preto;
+      box.style.border = BORDERS[t] || BORDERS.preto;
+      box.title = t;
     };
+    box.dataset.day = day;
+    box.textContent = dayShort_(month, day);
+    paint(type);
+    box.onclick = ()=>{
+      const i = CYCLE.indexOf(box.dataset.type);
+      paint(CYCLE[(i + 1) % CYCLE.length]);    };
     wrap.appendChild(box);
   }
 }
